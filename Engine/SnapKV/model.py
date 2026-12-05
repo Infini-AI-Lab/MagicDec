@@ -412,7 +412,7 @@ class Attention(nn.Module):
             end_idx = min(start_idx + chunk_size, L)
             chunk_query_states = query_states[:, :, start_idx:end_idx, :]
             attn_weights = torch.einsum('b h i d, b h j d -> b h i j', chunk_query_states, key_states)
-            attn_weights[:, :, -window_size:, -window_size:] += mask
+            attn_weights[:, :, :, -window_size:] += mask[torch.arange(start_idx, end_idx, device=mask.device) % window_size]
             attn_weights = nn.functional.softmax(attn_weights, dim=-1, dtype=torch.float32).to(query_states.dtype)
             attn_weights = rearrange(attn_weights, 'b h (r l) s -> b (h r) l s', r=nrepeat)
             attn_weights_sum += attn_weights[..., : -window_size].sum(dim = -2)
