@@ -104,6 +104,8 @@ def _apply_tp_linear(linear: nn.Linear, style: str, weight_splits: List[int] = [
         sharded_weight = shard_qkv(linear.weight, shard_dim, weight_splits)
         if hasattr(linear, "scales") and style == "colwise":
             linear.scales = shard_qkv(linear.scales, 0, weight_splits)
+        if linear.bias is not None:
+            linear.bias = nn.Parameter(shard_qkv(linear.bias, 0, weight_splits), requires_grad=False)
     else:
         sharded_weight = shard(linear.weight, shard_dim, q_start, q_end)
         if hasattr(linear, "scales") and style == "colwise":
